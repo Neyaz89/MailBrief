@@ -1,0 +1,51 @@
+{
+  "name": "MailBrief - Smart Email Summaries",
+  "short_name": "MailBrief",
+  "description": "Get AI-powered summaries of your most important emails in seconds. Never miss what matters.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "en-US",
+  "categories": ["productivity", "utilities", "business"],
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512x512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Play Today's Brief",
+      "short_name": "Play Brief",
+      "description": "Listen to your daily email summary",
+      "url": "/?action=play"
+    },
+    {
+      "name": "Check Urgent Emails",
+      "short_name": "Urgent",
+      "description": "View urgent emails requiring immediate attention",
+      "url": "/?filter=urgent"
+    }
+  ],
+  "screenshots": [],
+  "prefer_related_applications": false,
+  "related_applications": [],
+  "dir": "ltr",
+  "protocol_handlers": [
+    {
+      "protocol": "mailto",
+      "url": "/?email=%s"
+    }
+  ]
+}

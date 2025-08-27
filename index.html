@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon-32x32.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#2563eb" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="MailBrief" />
+    <meta name="description" content="Get AI-powered summaries of your most important emails in seconds. Never miss what matters." />
+    <meta name="keywords" content="email, AI, summary, productivity, PWA, notifications" />
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json" />
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="/icons/icon-180x180.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180x180.svg" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192x192.svg" />
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" sizes="32x32" href="/icons/icon-32x32.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+
+    <!-- Microsoft Tiles -->
+    <meta name="msapplication-TileColor" content="#2563eb" />
+    <meta name="msapplication-TileImage" content="/icons/icon-192x192.svg" />
+    <meta name="msapplication-config" content="/browserconfig.xml" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mailbrief.app/" />
+    <meta property="og:title" content="MailBrief - Smart Email Summaries" />
+    <meta property="og:description" content="Get AI-powered summaries of your most important emails in seconds. Never miss what matters." />
+    <meta property="og:image" content="/og-image.png" />
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://mailbrief.app/" />
+    <meta property="twitter:title" content="MailBrief - Smart Email Summaries" />
+    <meta property="twitter:description" content="Get AI-powered summaries of your most important emails in seconds. Never miss what matters." />
+    <meta property="twitter:image" content="/og-image.png" />
+    
+    <title>MailBrief - Smart Email Summaries</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/client/App.tsx"></script>
+    
+    <!-- PWA Service Worker Registration -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then((registration) => {
+              console.log('MailBrief SW registered: ', registration);
+              
+              // Check for updates
+              registration.addEventListener('updatefound', () => {
+                const newWorker = registration.installing;
+                console.log('MailBrief SW update found');
+                
+                newWorker.addEventListener('statechange', () => {
+                  if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                    console.log('MailBrief SW update available');
+                    // Notify user about update
+                    if (confirm('A new version of MailBrief is available. Refresh to update?')) {
+                      window.location.reload();
+                    }
+                  }
+                });
+              });
+            })
+            .catch((registrationError) => {
+              console.log('MailBrief SW registration failed: ', registrationError);
+            });
+        });
+      }
+
+      // Install prompt
+      let deferredPrompt;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        console.log('MailBrief PWA install prompt available');
+        e.preventDefault();
+        deferredPrompt = e;
+        
+        // Show custom install button/banner
+        const installButton = document.createElement('button');
+        installButton.textContent = 'Install MailBrief';
+        installButton.style.cssText = `
+          position: fixed;
+          bottom: 20px;
+          right: 20px;
+          z-index: 1000;
+          background: linear-gradient(135deg, #2563eb 0%, #9333ea 100%);
+          color: white;
+          border: none;
+          padding: 12px 24px;
+          border-radius: 25px;
+          font-weight: 600;
+          cursor: pointer;
+          box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+          transition: all 0.3s ease;
+        `;
+        
+        installButton.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            console.log(`MailBrief PWA install outcome: ${outcome}`);
+            deferredPrompt = null;
+            installButton.remove();
+          }
+        });
+        
+        document.body.appendChild(installButton);
+        
+        // Auto-hide after 10 seconds
+        setTimeout(() => {
+          if (installButton.parentNode) {
+            installButton.remove();
+          }
+        }, 10000);
+      });
+
+      // Handle app installed
+      window.addEventListener('appinstalled', () => {
+        console.log('MailBrief PWA was installed');
+        deferredPrompt = null;
+      });
+
+      // Request notification permission on load
+      window.addEventListener('load', () => {
+        if ('Notification' in window && 'serviceWorker' in navigator) {
+          if (Notification.permission === 'default') {
+            setTimeout(() => {
+              Notification.requestPermission().then((permission) => {
+                console.log('MailBrief notification permission:', permission);
+              });
+            }, 3000); // Wait 3 seconds before asking
+          }
+        }
+      });
+    </script>
+  </body>
+</html>
